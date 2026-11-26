@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a192f">
+<meta name="description" content="نموذج أولي شفاف لإدارة جهات الاتصال وتجربة طلب المساعدة SOS.">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>Sanad SOS | سند</title>
+<style>
+:root{color-scheme:dark;--bg:#071426;--panel:#10243d;--panel2:#142d49;--text:#f4f7fb;--muted:#b7c6d8;--gold:#e8bd62;--red:#e34d5b;--line:#29435f;--green:#55c59a}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#071426,#0b1c32 60%,#10243d);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+main{max-width:760px;margin:auto;padding:18px 16px 42px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:6px 0 20px}.brand{font-weight:800;font-size:1.35rem;letter-spacing:.3px}.brand span{color:var(--gold)}.sub{color:var(--muted);font-size:.9rem;margin-top:4px}
+button,input{font:inherit}button{border:1px solid var(--line);border-radius:12px;padding:11px 14px;background:var(--panel2);color:var(--text);cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}.lang{min-width:78px}
+.card{background:rgba(16,36,61,.94);border:1px solid var(--line);border-radius:18px;padding:17px;margin:14px 0;box-shadow:0 12px 30px #0002}
+h1{font-size:1.25rem;margin:0 0 8px}h2{font-size:1.05rem;margin:0 0 12px}.muted{color:var(--muted);line-height:1.65}.status{display:inline-flex;align-items:center;gap:7px;border:1px solid #32634f;color:#a8f0ce;background:#12382d;padding:6px 10px;border-radius:30px;font-size:.82rem}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green)}.sos{width:100%;min-height:92px;background:linear-gradient(135deg,#c92f43,#e34d5b);border:0;border-radius:18px;font-weight:850;font-size:1.35rem;box-shadow:0 10px 25px #a82c3d55;margin:14px 0}
+.actions{display:flex;flex-wrap:wrap;gap:9px}.actions button{flex:1;min-width:130px}.primary{background:#b98732;border-color:#d6ad5a;color:#101827;font-weight:750}.danger{background:#532633;border-color:#a64a5b}.field{display:grid;gap:6px;margin:10px 0}.field label{font-size:.9rem;color:var(--muted)}input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#091a2e;color:var(--text)}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.notice{border-right:3px solid var(--gold);padding:10px 12px;background:#1a2d42;border-radius:8px;color:#e7edf5;line-height:1.65;font-size:.9rem}
+#countdown{font-size:2.2rem;font-weight:850;color:var(--gold);font-variant-numeric:tabular-nums}
+.item{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--line);padding:11px 0}.item small{display:block;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}.item button{padding:7px 10px}.hidden{display:none!important}.foot{font-size:.8rem;color:var(--muted);line-height:1.6;text-align:center;margin:22px 4px}
+[dir="ltr"] .notice{border-right:0;border-left:3px solid var(--gold)}@media(max-width:520px){.row{grid-template-columns:1fr}.top{align-items:flex-start}}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+ <div><div class="brand"><span>Sanad</span> SOS</div><div class="sub" data-i18n="tagline">نموذج أولي لإدارة الاستغاثة وجهات الاتصال</div></div>
+ <button class="lang" id="langBtn" type="button" aria-label="Change language">English</button>
+</header>
+
+<section class="card">
+ <div class="status"><span class="dot"></span><span data-i18n="prototype">النموذج يعمل محلياً على هذا الجهاز</span></div>
+ <h1 data-i18n="title">طلب المساعدة</h1>
+ <p class="muted" data-i18n="intro">عند الضغط، سيحاول التطبيق طلب إذن الموقع ويبدأ مهلة إلغاء مدتها 60 ثانية. لن يرسل رسائل تلقائياً ولن يتصل بالطوارئ.</p>
+ <button class="sos" id="sosBtn" type="button" data-i18n="sos">إرسال استغاثة SOS</button>
+ <div id="activePanel" class="notice hidden" role="status" aria-live="polite">
+  <div data-i18n="countLabel">مهلة الإلغاء المتبقية</div><div id="countdown">60</div>
+  <p id="eventStatus" class="muted"></p>
+  <div class="actions"><button class="danger" id="cancelBtn" type="button" data-i18n="cancel">إلغاء الطلب</button><button class="primary" id="shareBtn" type="button" data-i18n="share">مشاركة رسالة الاستغاثة</button></div>
+ </div>
+ <div id="readyPanel" class="notice hidden" role="status" aria-live="polite">
+  <p data-i18n="readyText">انتهت المهلة. لم يتم إرسال شيء تلقائياً. اضغط مشاركة الآن لفتح خيارات المشاركة بنفسك.</p>
+  <button class="primary" id="shareAfterBtn" type="button" data-i18n="share">مشاركة رسالة الاستغاثة</button>
+ </div>
+</section>
+
+<section class="card">
+ <h2 data-i18n="locationTitle">معلومات الموقع</h2>
+ <p class="muted" id="locationText" data-i18n="locationNone">لم تتم قراءة الموقع بعد.</p>
+ <div class="actions"><button id="locationBtn" type="button" data-i18n="getLocation">طلب موقعي الآن</button><button id="clearLocationBtn" type="button" data-i18n="clearLocation">مسح الموقع</button></div>
+</section>
+
+<section class="card">
+ <h2 data-i18n="contactsTitle">جهات الاتصال الموثوقة</h2>
+ <p class="muted" data-i18n="contactsNote">تُحفظ الأسماء والأرقام محلياً في هذا المتصفح فقط. لا يتم إرسال تنبيه تلقائي إليها في هذا النموذج.</p>
+ <div class="row">
+  <div class="field"><label for="contactName" data-i18n="name">الاسم</label><input id="contactName" maxlength="60" autocomplete="name"></div>
+  <div class="field"><label for="contactPhone" data-i18n="phone">رقم الهاتف الدولي</label><input id="contactPhone" type="tel" maxlength="20" placeholder="+963..." autocomplete="tel"></div>
+ </div>
+ <div class="actions"><button class="primary" id="addContactBtn" type="button" data-i18n="add">إضافة جهة اتصال</button></div>
+ <div id="contactsList"></div>
+</section>
+
+<section class="card">
+ <h2 data-i18n="historyTitle">سجل التجارب على هذا الجهاز</h2>
+ <p class="muted" data-i18n="historyNote">السجل محلي ويمكن حذفه من هذا الجهاز. لا يُعد سجلاً سحابياً أو دليلاً موثقاً.</p>
+ <div class="actions"><button id="clearHistoryBtn" type="button" class="danger" data-i18n="clearHistory">مسح السجل</button></div>
+ <div id="historyList"></div>
+</section>
+
+<section class="card">
+ <h2 data-i18n="safetyTitle">تنبيه مهم قبل الاستخدام</h2>
+ <div class="notice" data-i18n="safetyText">هذا نموذج تجريبي وليس خدمة طوارئ. لا يرسل SMS تلقائياً، ولا يتصل برقم الطوارئ، ولا يتتبع الهاتف في الخلفية، ولا يعمل كخدمة إنقاذ. في حالة الخطر الحقيقي استخدم وسيلة الاتصال المحلية الموثوقة مباشرة.</div>
+</section>
+<p class="foot" data-i18n="footer">Sanad SOS Prototype · بيانات هذا الإصدار محفوظة محلياً في المتصفح. امسحها من إعدادات المتصفح عند الحاجة.</p>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const STORAGE = {contacts:'sanad_sos_v2_contacts',history:'sanad_sos_v2_history'};
+let lang='ar', coords=null, timer=null, remaining=60, requestActive=false, lastMessage='';
+const tr = {
+ ar:{tagline:'نموذج أولي لإدارة الاستغاثة وجهات الاتصال',prototype:'النموذج يعمل محلياً على هذا الجهاز',title:'طلب المساعدة',intro:'عند الضغط، سيحاول التطبيق طلب إذن الموقع ويبدأ مهلة إلغاء مدتها 60 ثانية. لن يرسل رسائل تلقائياً ولن يتصل بالطوارئ.',sos:'إرسال استغاثة SOS',countLabel:'مهلة الإلغاء المتبقية',cancel:'إلغاء الطلب',share:'مشاركة رسالة الاستغاثة',readyText:'انتهت المهلة. لم يتم إرسال شيء تلقائياً. اضغط مشاركة الآن لفتح خيارات المشاركة بنفسك.',locationTitle:'معلومات الموقع',locationNone:'لم تتم قراءة الموقع بعد.',getLocation:'طلب موقعي الآن',clearLocation:'مسح الموقع',contactsTitle:'جهات الاتصال الموثوقة',contactsNote:'تُحفظ الأسماء والأرقام محلياً في هذا المتصفح فقط. لا يتم إرسال تنبيه تلقائي إليها في هذا النموذج.',name:'الاسم',phone:'رقم الهاتف الدولي',add:'إضافة جهة اتصال',historyTitle:'سجل التجارب على هذا الجهاز',historyNote:'السجل محلي ويمكن حذفه من هذا الجهاز. لا يُعد سجلاً سحابياً أو دليلاً موثقاً.',clearHistory:'مسح السجل',safetyTitle:'تنبيه مهم قبل الاستخدام',safetyText:'هذا نموذج تجريبي وليس خدمة طوارئ. لا يرسل SMS تلقائياً، ولا يتصل برقم الطوارئ، ولا يتتبع الهاتف في الخلفية، ولا يعمل كخدمة إنقاذ. في حالة الخطر الحقيقي استخدم وسيلة الاتصال المحلية الموثوقة مباشرة.',footer:'Sanad SOS Prototype · بيانات هذا الإصدار محفوظة محلياً في المتصفح. امسحها من إعدادات المتصفح عند الحاجة.',locSuccess:'تم تحديد الموقع على هذا الجهاز.',locFail:'تعذر تحديد الموقع. تحقق من الإذن وGPS واتصال الجهاز.',locUnsupported:'المتصفح لا يدعم تحديد الموقع.',locCleared:'تم مسح الموقع من الشاشة.',needName:'أدخل الاسم.',badPhone:'أدخل رقماً دولياً بصيغة صحيحة مثل +9639XXXXXXXX.',added:'تمت إضافة جهة الاتصال محلياً.',remove:'حذف',emptyContacts:'لا توجد جهات اتصال محفوظة.',emptyHistory:'لا توجد تجارب مسجلة.',started:'بدأت مهلة الإلغاء. افحص رسالة الموقع ثم اختر المشاركة بنفسك.',cancelled:'تم إلغاء طلب التجربة.',expired:'انتهت المهلة؛ لا يوجد إرسال تلقائي.',confirmClear:'هل تريد مسح السجل المحلي؟',confirmRemove:'هل تريد حذف جهة الاتصال؟',shareError:'تعذرت المشاركة من هذا المتصفح. يمكنك نسخ النص يدوياً.',shareCopied:'تم نسخ نص الاستغاثة.',locationLine:'الموقع',noLocation:'لم يتوفر موقع.'},
+ en:{tagline:'A local prototype for SOS and trusted contacts',prototype:'Prototype running locally on this device',title:'Request help',intro:'Pressing the button attempts to request location permission and starts a 60-second cancellation window. No message is sent automatically and no emergency call is placed.',sos:'Send SOS alert',countLabel:'Cancellation time remaining',cancel:'Cancel request',share:'Share SOS message',readyText:'The timer ended. Nothing was sent automatically. Tap Share now to open sharing options yourself.',locationTitle:'Location information',locationNone:'Location has not been read yet.',getLocation:'Request my location',clearLocation:'Clear location',contactsTitle:'Trusted contacts',contactsNote:'Names and numbers are stored only in this browser. This prototype does not automatically alert them.',name:'Name',phone:'International phone number',add:'Add contact',historyTitle:'Local test history',historyNote:'History is local and can be deleted from this device. It is not a cloud log or verified evidence.',clearHistory:'Clear history',safetyTitle:'Important safety notice',safetyText:'This is a prototype, not an emergency service. It does not automatically send SMS, call emergency services, track in the background, or provide rescue. In real danger, use a trusted local emergency communication method directly.',footer:'Sanad SOS Prototype · This version stores data locally in the browser. Clear browser data when needed.',locSuccess:'Location obtained on this device.',locFail:'Could not obtain location. Check permission, GPS and connectivity.',locUnsupported:'This browser does not support geolocation.',locCleared:'Location cleared from the screen.',needName:'Enter a name.',badPhone:'Enter a valid international number, for example +9639XXXXXXXX.',added:'Contact added locally.',remove:'Delete',emptyContacts:'No saved contacts.',emptyHistory:'No test events recorded.',started:'Cancellation window started. Review the location message and choose sharing yourself.',cancelled:'Test request cancelled.',expired:'Timer ended; nothing was sent automatically.',confirmClear:'Clear local history?',confirmRemove:'Delete this contact?',shareError:'Sharing is unavailable in this browser. You can copy the text manually.',shareCopied:'SOS message copied.',locationLine:'Location',noLocation:'Location unavailable.'}
+};
+function t(k){return tr[lang][k]||k}
+function read(key){try{return JSON.parse(localStorage.getItem(key)||'[]')}catch{return []}}
+function write(key,val){localStorage.setItem(key,JSON.stringify(val))}
+function stamp(){return new Date().toLocaleString(lang==='ar'?'ar':'en')}
+function renderContacts(){
+ const list=$('contactsList'), data=read(STORAGE.contacts); list.replaceChildren();
+ if(!data.length){list.textContent=t('emptyContacts');return}
+ data.forEach((c,i)=>{const row=document.createElement('div');row.className='item';const info=document.createElement('div');const strong=document.createElement('strong');strong.textContent=c.name;const small=document.createElement('small');small.textContent=c.phone;info.append(strong,small);const del=document.createElement('button');del.textContent=t('remove');del.addEventListener('click',()=>{if(confirm(t('confirmRemove'))){const a=read(STORAGE.contacts);a.splice(i,1);write(STORAGE.contacts,a);renderContacts()}});row.append(info,del);list.append(row)});
+}
+function addHistory(action){const a=read(STORAGE.history);a.unshift({action,time:new Date().toISOString()});write(STORAGE.history,a.slice(0,30));renderHistory()}
+function renderHistory(){
+ const list=$('historyList'),data=read(STORAGE.history);list.replaceChildren();
+ if(!data.length){list.textContent=t('emptyHistory');return}
+ data.forEach(e=>{const row=document.createElement('div');row.className='item';const a=document.createElement('span');a.textContent=e.action;const b=document.createElement('small');b.textContent=new Date(e.time).toLocaleString(lang==='ar'?'ar':'en');row.append(a,b);list.append(row)});
+}
+function updateLocationText(msg){$('locationText').textContent=msg}
+function getLocation(){
+ return new Promise(resolve=>{
+  if(!navigator.geolocation){updateLocationText(t('locUnsupported'));resolve(false);return}
+  updateLocationText(lang==='ar'?'جارٍ طلب إذن الموقع…':'Requesting location permission…');
+  navigator.geolocation.getCurrentPosition(pos=>{coords={lat:pos.coords.latitude,lon:pos.coords.longitude,accuracy:Math.round(pos.coords.accuracy)};updateLocationText(`${t('locSuccess')} ${coords.lat.toFixed(5)}, ${coords.lon.toFixed(5)} (±${coords.accuracy} m)`);resolve(true)},err=>{coords=null;updateLocationText(t('locFail'));resolve(false)},{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+ });
+}
+function messageText(){
+ const location=coords?`https://maps.google.com/?q=${coords.lat},${coords.lon}`:t('noLocation');
+ return `Sanad SOS\n${t('started')}\n${t('locationLine')}: ${location}\n${stamp()}\n${lang==='ar'?'هذه رسالة أنشأها المستخدم؛ لم يتم إرسالها تلقائياً.':'User-generated message; it was not sent automatically.'}`;
+}
+function stopTimer(){if(timer){clearInterval(timer);timer=null}requestActive=false;$('activePanel').classList.add('hidden')}
+async function shareMessage(){
+ const msg=lastMessage||messageText();
+ if(navigator.share){try{await navigator.share({title:'Sanad SOS',text:msg});addHistory(lang==='ar'?'فتح قائمة المشاركة':'Opened share sheet');return}catch(e){if(e.name==='AbortError')return}}
+ try{await navigator.clipboard.writeText(msg);alert(t('shareCopied'));addHistory(lang==='ar'?'نسخ رسالة الاستغاثة':'Copied SOS message')}catch{alert(t('shareError'))}
+}
+async function startSOS(){
+ if(requestActive)return;
+ requestActive=true;remaining=60;$('readyPanel').classList.add('hidden');$('activePanel').classList.remove('hidden');$('countdown').textContent=remaining;
+ $('eventStatus').textContent=t('started');$('sosBtn').disabled=true;addHistory(lang==='ar'?'بدء تجربة SOS':'SOS test started');
+ const locationPromise=getLocation();
+ lastMessage=messageText();
+ timer=setInterval(()=>{remaining--; $('countdown').textContent=remaining;if(remaining<=0){clearInterval(timer);timer=null;requestActive=false;$('activePanel').classList.add('hidden');$('readyPanel').classList.remove('hidden');$('sosBtn').disabled=false;addHistory(lang==='ar'?'انتهاء المهلة دون إرسال':'Timer ended without sending')}},1000);
+ await locationPromise;
+ if(requestActive) lastMessage=messageText();
+}
+function cancelSOS(){stopTimer();$('sosBtn').disabled=false;$('readyPanel').classList.add('hidden');addHistory(lang==='ar'?'إلغاء تجربة SOS':'SOS test cancelled');alert(t('cancelled'))}
+function setLanguage(next){lang=next;document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));$('langBtn').textContent=lang==='ar'?'English':'العربية';renderContacts();renderHistory();if(!coords)updateLocationText(t('locationNone'))}
+$('langBtn').addEventListener('click',()=>setLanguage(lang==='ar'?'en':'ar'));
+$('sosBtn').addEventListener('click',startSOS);$('cancelBtn').addEventListener('click',cancelSOS);
+$('shareBtn').addEventListener('click',shareMessage);$('shareAfterBtn').addEventListener('click',shareMessage);
+$('locationBtn').addEventListener('click',getLocation);
+$('clearLocationBtn').addEventListener('click',()=>{coords=null;updateLocationText(t('locCleared'))});
+$('addContactBtn').addEventListener('click',()=>{const name=$('contactName').value.trim(),phone=$('contactPhone').value.trim();if(!name){alert(t('needName'));return}if(!/^\+[1-9]\d{7,14}$/.test(phone)){alert(t('badPhone'));return}const a=read(STORAGE.contacts);if(a.some(c=>c.phone===phone)){alert(lang==='ar'?'هذا الرقم موجود بالفعل.':'This number already exists.');return}a.push({name,phone});write(STORAGE.contacts,a);$('contactName').value='';$('contactPhone').value='';renderContacts();alert(t('added'))});
+$('clearHistoryBtn').addEventListener('click',()=>{if(confirm(t('confirmClear'))){write(STORAGE.history,[]);renderHistory()}});
+window.addEventListener('beforeunload',()=>{if(timer)clearInterval(timer)});
+renderContacts();renderHistory();
+if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+</script>
+</body>
+</html>
